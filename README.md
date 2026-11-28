@@ -40,7 +40,7 @@ cd dumbraveniiskola
 "PAYLOAD_SECRET=$([guid]::NewGuid())$([guid]::NewGuid())" | Out-File -Encoding ascii .env
 
 docker compose up -d --build                  # első build ~3–5 perc
-docker compose --profile seed run --rm seed   # mintatartalom, egyszer
+docker compose --profile seed run --rm --build seed   # mintatartalom, egyszer
 ```
 
 Ezután:

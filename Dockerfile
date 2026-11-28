@@ -15,7 +15,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # A build nem nyúl az adatbázishoz (minden oldal dinamikus), de a confighoz kell egy titok.
 RUN PAYLOAD_SECRET=build-only DATABASE_URL=file:/tmp/build.db pnpm build
 
-# Egyszeri mintatartalom-betöltéshez (docker compose --profile seed run --rm seed)
+# Egyszeri mintatartalom-betöltéshez (docker compose --profile seed run --rm --build seed)
 # Ugyanazzal a felhasználóval (1001) fut, mint a web konténer, különben a /data fájljai
 # root tulajdonúak lesznek és a web nem tud írni bennük ("readonly database").
 FROM builder AS seeder
