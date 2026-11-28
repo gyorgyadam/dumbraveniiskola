@@ -15,6 +15,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # A build nem nyúl az adatbázishoz (minden oldal dinamikus), de a confighoz kell egy titok.
 RUN PAYLOAD_SECRET=build-only DATABASE_URL=file:/tmp/build.db pnpm build
 
+# Egyszeri mintatartalom-betöltéshez (docker compose --profile seed run --rm seed)
+# Ugyanazzal a felhasználóval (1001) fut, mint a web konténer, különben a /data fájljai
+# root tulajdonúak lesznek és a web nem tud írni bennük ("readonly database").
+FROM builder AS seeder
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOME=/tmp
+RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
+USER nextjs
+CMD ["node_modules/.bin/payload", "run", "src/seed/index.ts"]
+
 FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0

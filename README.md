@@ -29,6 +29,37 @@ mezői változnak, élesítés előtt migrációt kell készíteni:
 pnpm payload migrate:create <rovid-nev>
 ```
 
+## Helyi futtatás Dockerrel (Windows / Mac / Linux)
+
+Csak a [Docker Desktop](https://www.docker.com/products/docker-desktop/) és a Git kell, Node.js nem.
+
+```powershell
+git clone https://github.com/gyorgyadam/dumbraveniiskola.git
+cd dumbraveniiskola
+# .env egy hosszú, véletlen titokkal (PowerShell):
+"PAYLOAD_SECRET=$([guid]::NewGuid())$([guid]::NewGuid())" | Out-File -Encoding ascii .env
+
+docker compose up -d --build                  # első build ~3–5 perc
+docker compose --profile seed run --rm seed   # mintatartalom, egyszer
+```
+
+Ezután:
+- oldal: http://localhost:3000
+- admin: http://localhost:3000/admin – az első regisztrált felhasználó lesz az admin.
+
+Mintaképek: ha a `seed-media/` mappába bemásolod a `hero.jpg`, `tanulas.jpg`, `glokalis.jpg`,
+`kozosseg.jpg`, `hir1–3.jpg`, `meka-logo.png` fájlokat, a seed ezeket is feltölti. A képek nincsenek
+a repóban (gyerekfotók, szülői hozzájárulás kell).
+
+Hasznos parancsok:
+
+```powershell
+docker compose logs -f web      # napló
+docker compose down             # leállítás (az adatok megmaradnak)
+docker compose down -v          # leállítás + MINDEN adat törlése (tiszta lap)
+git pull; docker compose up -d --build   # frissítés új kódra
+```
+
 ## Élesítés (Docker)
 
 ```bash
