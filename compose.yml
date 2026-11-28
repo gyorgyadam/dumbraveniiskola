@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: file:/data/dumbraven.db
+      MEDIA_DIR: /data/media
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Állítsd be a PAYLOAD_SECRET-et a .env fájlban}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:3000}
+    volumes:
+      - dumbraven-data:/data
+
+volumes:
+  dumbraven-data:
