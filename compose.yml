@@ -12,5 +12,20 @@ services:
     volumes:
       - dumbraven-data:/data
 
+  # Mintatartalom egyszeri betöltése: docker compose --profile seed run --rm seed
+  seed:
+    profiles: ["seed"]
+    build:
+      context: .
+      target: seeder
+    environment:
+      DATABASE_URL: file:/data/dumbraven.db
+      MEDIA_DIR: /data/media
+      SEED_MEDIA_DIR: /seed-media
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Állítsd be a PAYLOAD_SECRET-et a .env fájlban}
+    volumes:
+      - dumbraven-data:/data
+      - ./seed-media:/seed-media:ro
+
 volumes:
   dumbraven-data:

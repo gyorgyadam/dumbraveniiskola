@@ -15,6 +15,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # A build nem nyúl az adatbázishoz (minden oldal dinamikus), de a confighoz kell egy titok.
 RUN PAYLOAD_SECRET=build-only DATABASE_URL=file:/tmp/build.db pnpm build
 
+# Egyszeri mintatartalom-betöltéshez (docker compose --profile seed run --rm seed)
+FROM builder AS seeder
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+CMD ["pnpm", "seed"]
+
 FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
