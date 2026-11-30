@@ -7,6 +7,8 @@ import { NewsCard } from './NewsCard'
 import { RichText } from './RichText'
 import { SmartLink } from './SmartLink'
 import { TeachersList } from './Teachers'
+import { VideoEmbed } from './VideoEmbed'
+import { embedUrl } from '@/lib/video'
 
 type Block = NonNullable<Page['layout']>[number]
 
@@ -104,6 +106,47 @@ const BlockView = async ({ block }: { block: Block }) => {
         </div>
       )
     }
+    case 'quote':
+      return (
+        <div className="narrow block">
+          <figure className="quote">
+            <blockquote>{block.text}</blockquote>
+            {block.author ? (
+              <figcaption>
+                <span className="stitch" aria-hidden="true" />
+                <b>{block.author}</b>
+                {block.role ? <span>{block.role}</span> : null}
+              </figcaption>
+            ) : null}
+          </figure>
+        </div>
+      )
+    case 'video': {
+      const src = embedUrl(block.url)
+      if (!src) return null
+      return (
+        <div className="narrow block">
+          <figure className="figure">
+            <VideoEmbed src={src} title={block.title} poster={mediaUrl(block.poster, 'card')} />
+            {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+          </figure>
+        </div>
+      )
+    }
+    case 'stats':
+      if (!block.items?.length) return null
+      return (
+        <div className="wrap block">
+          <div className="stats">
+            {block.items.map((s, i) => (
+              <div key={s.id || i}>
+                <b>{s.value}</b>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
     default:
       return null
   }

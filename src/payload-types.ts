@@ -229,6 +229,44 @@ export interface Page {
             blockName?: string | null;
             blockType: 'teachers';
           }
+        | {
+            text: string;
+            author?: string | null;
+            /**
+             * Pl. „tanító, TEDxUdvarhely”.
+             */
+            role?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'quote';
+          }
+        | {
+            url: string;
+            title: string;
+            caption?: string | null;
+            /**
+             * Nem kötelező. A videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak.
+             */
+            poster?: (number | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'video';
+          }
+        | {
+            items?:
+              | {
+                  /**
+                   * Pl. „190+”
+                   */
+                  value: string;
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
       )[]
     | null;
   /**
@@ -706,6 +744,38 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               title?: T;
+              id?: T;
+              blockName?: T;
+            };
+        quote?:
+          | T
+          | {
+              text?: T;
+              author?: T;
+              role?: T;
+              id?: T;
+              blockName?: T;
+            };
+        video?:
+          | T
+          | {
+              url?: T;
+              title?: T;
+              caption?: T;
+              poster?: T;
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
               id?: T;
               blockName?: T;
             };
