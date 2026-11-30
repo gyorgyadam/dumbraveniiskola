@@ -22,3 +22,14 @@ export const publishedOrAuthenticated: Access = ({ req: { user } }) => {
 }
 
 export const anyone: Access = () => true
+
+/**
+ * Médiatár olvasása: a bejelentkezett felhasználó minden képet lát, a látogató csak
+ * azokat, amelyeknél a „Nyilvánosan megjelenhet” jelölő be van pipálva. Ez a REST/GraphQL
+ * válaszokra és magukra a képfájlokra (/api/media/file/…, a méretezett változatokkal együtt)
+ * is vonatkozik.
+ */
+export const publicMediaOrAuthenticated: Access = ({ req: { user } }) => {
+  if (user) return true
+  return { consent: { equals: true } }
+}

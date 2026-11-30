@@ -259,7 +259,7 @@ export interface Media {
   alt: string;
   caption?: string | null;
   /**
-   * Felismerhető gyermekeket ábrázoló képet csak szülői hozzájárulás után tegyünk ki.
+   * Pipáld be, ha a képen nincs felismerhető gyermek, vagy megvan a szülői hozzájárulás. Amíg nincs bepipálva, a kép a nyilvános oldalon sehol nem jelenik meg (az előnézetben sem – az adminban természetesen látszik).
    */
   consent?: boolean | null;
   updatedAt: string;
@@ -349,6 +349,10 @@ export interface News {
   publishedAt?: string | null;
   tags?: (number | Tag)[] | null;
   guests?: (number | Guest)[] | null;
+  /**
+   * A Facebook-import tölti ki; ebből tudja, hogy ezt a bejegyzést már behozta.
+   */
+  importId?: string | null;
   facebookUrl?: string | null;
   meta?: {
     title?: string | null;
@@ -732,6 +736,7 @@ export interface NewsSelect<T extends boolean = true> {
   publishedAt?: T;
   tags?: T;
   guests?: T;
+  importId?: T;
   facebookUrl?: T;
   meta?:
     | T

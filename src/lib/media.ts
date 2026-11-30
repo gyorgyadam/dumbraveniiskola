@@ -2,8 +2,16 @@ import type { Media } from '@/payload-types'
 
 type Size = 'thumbnail' | 'card' | 'hero'
 
-export const asMedia = (value: unknown): Media | null =>
-  value && typeof value === 'object' && 'url' in (value as object) ? (value as Media) : null
+/**
+ * Csak a nyilvánosan megjeleníthető (consent = true) képet adja vissza.
+ * A frontend a Local API-n keresztül kér le, ami megkerüli a hozzáférési szabályokat,
+ * ezért itt, egy helyen szűrünk: minden képmegjelenítés ezen megy át.
+ */
+export const asMedia = (value: unknown): Media | null => {
+  if (!value || typeof value !== 'object' || !('url' in (value as object))) return null
+  const m = value as Media
+  return m.consent === true ? m : null
+}
 
 /** A kért méretű változat URL-je, ha nincs, az eredetié. */
 export const mediaUrl = (value: unknown, size?: Size): string | null => {
