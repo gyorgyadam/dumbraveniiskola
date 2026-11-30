@@ -1,0 +1,24 @@
+# A Caddy automatikusan kér és megújít Let's Encrypt-tanúsítványt.
+# Feltétel: a DOMAIN és a www.DOMAIN A-rekordja már a szerver IP-címére mutasson.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Feltöltésnél a nagy fotók is átférjenek
+	request_body {
+		max_size 50MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy web:3000
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

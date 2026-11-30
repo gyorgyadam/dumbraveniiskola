@@ -1,0 +1,81 @@
+# Éles futtatás a szerveren – a képeket a GitHub építi, itt nincs build.
+#
+#   cd /opt/dumbraven
+#   docker compose pull && docker compose up -d      # indítás / frissítés
+#
+# A részletes telepítési útmutató: deploy/TELEPITES.md
+
+services:
+  web:
+    image: ghcr.io/gyorgyadam/dumbraveniiskola:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/data/dumbraven.db
+      MEDIA_DIR: /data/media
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?Állítsd be a PAYLOAD_SECRET-et a .env fájlban}
+      NEXT_PUBLIC_SERVER_URL: https://${DOMAIN:?Állítsd be a DOMAIN-t a .env fájlban}
+    volumes:
+      - dumbraven-data:/data
+    # Csak a Caddy éri el, kívülről nem nyitjuk ki a 3000-es portot.
+    expose:
+      - "3000"
+    mem_limit: 1g
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+
+  # Napi mentés: SQLite-adatbázis (konzisztens, futás közbeni mentéssel) + képek.
+  # A ./backups mappába kerül, BACKUP_KEEP_DAYS napig (alap: 14) őrizzük.
+  backup:
+    image: alpine:3.20
+    restart: unless-stopped
+    environment:
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      TZ: Europe/Budapest
+    volumes:
+      - dumbraven-data:/data
+      - ./backups:/backups
+      - ./backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite tzdata >/dev/null
+        echo "0 $${BACKUP_HOUR} * * * /bin/sh /backup.sh" > /etc/crontabs/root
+        echo "Mentés minden nap $${BACKUP_HOUR}:00-kor."
+        exec crond -f -l 8
+
+  # Eszközök (nem fut állandóan):
+  #   docker compose run --rm tools                         # seed (csak üres adatbázisra)
+  #   docker compose run --rm -v /út/az/exporthoz:/fb-export:ro tools \
+  #     node_modules/.bin/payload run src/scripts/import-facebook.ts
+  tools:
+    profiles: ["tools"]
+    image: ghcr.io/gyorgyadam/dumbraveniiskola:tools-${TAG:-latest}
+    environment:
+      DATABASE_URL: file:/data/dumbraven.db
+      MEDIA_DIR: /data/media
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      NEXT_PUBLIC_SERVER_URL: https://${DOMAIN}
+      FB_EXPORT_DIR: /fb-export
+      SEED_MEDIA_DIR: /seed-media
+    volumes:
+      - dumbraven-data:/data
+
+volumes:
+  dumbraven-data:
+  caddy-data:
+  caddy-config:
