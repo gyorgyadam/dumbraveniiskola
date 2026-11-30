@@ -77,7 +77,7 @@ docker compose up -d --build
 
 | Admin-menü | Mi ez | Megjegyzés |
 |---|---|---|
-| **Oldalak** | Rólunk, Tanulás nálunk, Glokális tanterem stb. | Blokkokból épül: Szöveg, Kép, Galéria, Felhívás, Vendégtabló, Hírlista, Pedagógusok. Piszkozat + előnézet. |
+| **Oldalak** | Rólunk, Tanulás nálunk, Glokális tanterem stb. | Blokkokból épül: Szöveg, Kép, Galéria, Felhívás, Vendégtabló, Hírlista, Pedagógusok, Idézet, Videó, Számok. Piszkozat + előnézet. A Videó blokk (YouTube/Vimeo) csak kattintásra töltődik be, addig a látogatótól nem megy adat a videómegosztóhoz. |
 | **Hírek** | Bejegyzések címkékkel | Borítókép, galéria, címkék, kapcsolódó vendég, eredeti Facebook-link. Piszkozat, verziók, időzített megjelenés. |
 | **Glokális vendégek** | A vendégtabló elemei | Név, terület, dátum, (engedélyezett) fotó, beszámoló-hír, „kiemelt a kezdőlapon”. |
 | **Pedagógusok** | Tamás, Kinga | Fotó, szerep, bemutatkozás, sorrend. |

@@ -178,6 +178,13 @@ const seed = async () => {
       placeholder(
         'Fejlődésfókuszú szemlélet: a hiba a tanulás természetes része.\nMagyar mint idegen nyelv: a gyerekek első nyelve többnyire a román.\nKomplex elvű fonomimika: hang, mozdulat és kép együtt.\nRobotika és diáktárssal támogatott tanulás: a dumbravéni gyerekek tanítják a kódolást más iskolák diákjainak.\n[Végleges szöveg – Tamással egyeztetve]',
       ),
+      {
+        blockType: 'stats',
+        items: [
+          { value: '190+', label: 'gyerek ismerkedett meg egy év alatt a robotikával a dumbravéni diákok tanításával' },
+          { value: '8–11', label: 'évesek a kis tanítók' },
+        ],
+      },
       { blockType: 'newsList', title: 'Kapcsolódó hírek', tag: tags['Robotika'], limit: 3 },
     ],
   })
@@ -191,6 +198,12 @@ const seed = async () => {
       placeholder(
         'A Glokális tanterem célja, hogy a gyerekek hiteles példaképekkel találkozzanak. Minden alkalom felkészüléssel kezdődik: megismerjük a vendég életútját vagy műveit, mindenki saját kérdést fogalmaz meg, majd a gyerekek maguk beszélgetnek a vendéggel.',
       ),
+      {
+        blockType: 'quote',
+        text: 'Minden tanítványomban ott szunnyad egy szuperhős.',
+        author: 'Majzik Tamás',
+        role: 'tanító, TEDxUdvarhely',
+      },
       { blockType: 'guestWall', title: 'Vendégeink', featuredOnly: false, limit: 100 },
       { blockType: 'newsList', title: 'Beszámolók', tag: tags['Glokális tanterem'], limit: 6 },
     ],

@@ -90,6 +90,68 @@ export const TeachersBlock: Block = {
   fields: [{ name: 'title', label: 'Cím', type: 'text', defaultValue: 'Pedagógusaink' }],
 }
 
+export const QuoteBlock: Block = {
+  slug: 'quote',
+  labels: { singular: 'Idézet', plural: 'Idézetek' },
+  fields: [
+    { name: 'text', label: 'Idézet', type: 'textarea', required: true },
+    { name: 'author', label: 'Ki mondta', type: 'text' },
+    {
+      name: 'role',
+      label: 'Szerep / forrás',
+      type: 'text',
+      admin: { description: 'Pl. „tanító, TEDxUdvarhely”.' },
+    },
+  ],
+}
+
+export const VideoBlock: Block = {
+  slug: 'video',
+  labels: { singular: 'Videó', plural: 'Videók' },
+  fields: [
+    {
+      name: 'url',
+      label: 'YouTube- vagy Vimeo-link',
+      type: 'text',
+      required: true,
+      validate: (value: unknown) =>
+        typeof value === 'string' && /(youtube\.com|youtu\.be|vimeo\.com)\//.test(value)
+          ? true
+          : 'Csak YouTube- vagy Vimeo-link adható meg.',
+    },
+    { name: 'title', label: 'Cím', type: 'text', required: true },
+    { name: 'caption', label: 'Képaláírás', type: 'text' },
+    {
+      name: 'poster',
+      label: 'Előnézeti kép',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Nem kötelező. A videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak.',
+      },
+    },
+  ],
+}
+
+export const StatsBlock: Block = {
+  slug: 'stats',
+  labels: { singular: 'Számok', plural: 'Számok' },
+  fields: [
+    {
+      name: 'items',
+      label: 'Számok',
+      type: 'array',
+      minRows: 1,
+      maxRows: 4,
+      fields: [
+        { name: 'value', label: 'Érték', type: 'text', required: true, admin: { description: 'Pl. „190+”' } },
+        { name: 'label', label: 'Felirat', type: 'text', required: true },
+      ],
+    },
+  ],
+}
+
 export const pageBlocks: Block[] = [
   RichTextBlock,
   ImageBlock,
@@ -98,4 +160,7 @@ export const pageBlocks: Block[] = [
   GuestWallBlock,
   NewsListBlock,
   TeachersBlock,
+  QuoteBlock,
+  VideoBlock,
+  StatsBlock,
 ]
