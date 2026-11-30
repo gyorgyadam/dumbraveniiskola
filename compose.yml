@@ -12,7 +12,7 @@ services:
     volumes:
       - dumbraven-data:/data
 
-  # Mintatartalom egyszeri betöltése: docker compose --profile seed run --rm seed
+  # Mintatartalom egyszeri betöltése: docker compose --profile seed run --rm --build seed
   seed:
     profiles: ["seed"]
     build:
