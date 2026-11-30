@@ -60,18 +60,23 @@ docker compose down -v          # leállítás + MINDEN adat törlése (tiszta l
 git pull; docker compose up -d --build   # frissítés új kódra
 ```
 
-## Élesítés (Docker)
+## Élesítés
+
+Éles szerver: **Rackhost VPS** (Ubuntu 24.04). A Docker-képet a GitHub Actions építi minden
+`main`-re kerülő commit után (`ghcr.io/gyorgyadam/dumbraveniiskola`), a szerver csak letölti.
+A HTTPS-t Caddy adja, automatikus Let's Encrypt-tanúsítvánnyal, és minden éjjel készül egy mentés
+(SQLite + képek).
+
+Lépésről lépésre: **[deploy/TELEPITES.md](deploy/TELEPITES.md)**. Frissítés a szerveren:
 
 ```bash
-echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" > .env
-echo "NEXT_PUBLIC_SERVER_URL=https://dumbraveniiskola.org" >> .env
-docker compose up -d --build
+cd /opt/dumbraveniiskola/deploy && docker compose pull && docker compose up -d
 ```
 
-- Az adatbázis és a feltöltött képek a `dumbraven-data` kötetben vannak (`/data`) – **ezt kell menteni**.
+- Az adatbázis és a feltöltött képek a `dumbraven-data` kötetben vannak (`/data`).
 - Indításkor a `src/migrations` migrációi automatikusan lefutnak (`prodMigrations`).
 - A betűtípusok (Inter, Roboto Slab) az oldallal együtt, saját kiszolgálásból mennek; nincs Google Fonts-kérés.
-- A HTTPS-t a szerveren futó reverse proxy (pl. Caddy vagy Nginx) adja.
+- A gyökérben lévő `compose.yml` a helyi (saját gépen buildelő) futtatásra való, a `deploy/compose.yml` az élesre.
 
 ## Tartalommodell
 
