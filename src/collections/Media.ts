@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { anyone, authenticated } from '../access'
+import { authenticated, publicMediaOrAuthenticated } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -10,7 +10,7 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'alt', 'consent', 'updatedAt'],
   },
   access: {
-    read: anyone,
+    read: publicMediaOrAuthenticated,
     create: authenticated,
     update: authenticated,
     delete: authenticated,
@@ -26,13 +26,15 @@ export const Media: CollectionConfig = {
     { name: 'caption', label: 'Képaláírás', type: 'text' },
     {
       name: 'consent',
-      label: 'Szülői hozzájárulás rendben',
+      label: 'Nyilvánosan megjelenhet',
       type: 'checkbox',
       defaultValue: false,
+      index: true,
       admin: {
         position: 'sidebar',
         description:
-          'Felismerhető gyermekeket ábrázoló képet csak szülői hozzájárulás után tegyünk ki.',
+          'Pipáld be, ha a képen nincs felismerhető gyermek, vagy megvan a szülői hozzájárulás. ' +
+          'Amíg nincs bepipálva, a kép a nyilvános oldalon sehol nem jelenik meg (az előnézetben sem – az adminban természetesen látszik).',
       },
     },
   ],

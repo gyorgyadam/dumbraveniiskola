@@ -70,6 +70,19 @@ export const News: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'importId',
+      label: 'Import-azonosító',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => Boolean(data?.importId),
+        description: 'A Facebook-import tölti ki; ebből tudja, hogy ezt a bejegyzést már behozta.',
+      },
+    },
+    {
       name: 'facebookUrl',
       label: 'Eredeti Facebook-bejegyzés',
       type: 'text',
