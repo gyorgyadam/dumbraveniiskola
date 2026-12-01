@@ -18,7 +18,7 @@ Becsült idő: kb. 30–45 perc, plusz a DNS terjedése.
 ## 0. Előfeltételek
 
 - Megrendelt VPS, ismert **IP-cím** és root-hozzáférés (jelszó vagy SSH-kulcs).
-- A domain (pl. `dumbraveniiskola.org`) a Rackhostnál.
+- A domain (pl. `dumbraveniskola.org`) a Rackhostnál.
 - Legalább egyszer lefutott a GitHubon a **Docker-kép** workflow (Actions fül, zöld pipa).
   Utána nézd meg: *GitHub → a profilod → Packages → dumbraveniiskola → Package settings →
   Danger Zone → Change visibility → **Public***. Ha a csomag privát, a szerver nem tudja letölteni.
@@ -33,7 +33,7 @@ A Rackhost felületén a domain DNS-beállításainál vegyél fel két **A reko
 | `www` | A | a VPS IP-címe |
 
 Ha a VPS-nek van IPv6-címe, ugyanezt **AAAA** rekorddal is. A terjedés néhány perctől pár óráig tart.
-Ellenőrzés a saját gépeden: `nslookup dumbraveniiskola.org` → a VPS IP-címét kell mutatnia.
+Ellenőrzés a saját gépeden: `nslookup dumbraveniskola.org` → a VPS IP-címét kell mutatnia.
 
 > A HTTPS-tanúsítványt a Caddy csak akkor tudja megkérni, ha a DNS már a szerverre mutat.
 > Előbb a DNS, utána az 5. lépés.
