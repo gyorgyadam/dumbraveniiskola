@@ -16,7 +16,7 @@ const BlockView = async ({ block }: { block: Block }) => {
   switch (block.blockType) {
     case 'richText':
       return (
-        <div className="narrow block">
+        <div className="wrap block">
           <RichText data={block.content} />
         </div>
       )
@@ -49,7 +49,7 @@ const BlockView = async ({ block }: { block: Block }) => {
       )
     case 'cta':
       return (
-        <div className="narrow block">
+        <div className="wrap block">
           <div className="cta">
             <div>
               <h2>{block.title}</h2>
@@ -108,7 +108,7 @@ const BlockView = async ({ block }: { block: Block }) => {
     }
     case 'quote':
       return (
-        <div className="narrow block">
+        <div className="wrap block">
           <figure className="quote">
             <blockquote>{block.text}</blockquote>
             {block.author ? (
@@ -125,7 +125,7 @@ const BlockView = async ({ block }: { block: Block }) => {
       const src = embedUrl(block.url)
       if (!src) return null
       return (
-        <div className="narrow block">
+        <div className="wrap block">
           <figure className="figure">
             <VideoEmbed src={src} title={block.title} poster={mediaUrl(block.poster, 'card')} />
             {block.caption ? <figcaption>{block.caption}</figcaption> : null}
