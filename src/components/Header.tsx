@@ -12,7 +12,7 @@ export const Header = ({ nav, settings }: Props) => (
     <header className="site-header">
       <div className="wrap site-header__inner">
         <Link href="/" className="brand">
-          {settings.siteName || 'Dumbravéni Iskola'}
+          {settings.siteName || 'Dumbravéni Magyar Ház'}
           <span className="stitch" aria-hidden="true" />
         </Link>
         <nav aria-label="Főmenü" className="nav">

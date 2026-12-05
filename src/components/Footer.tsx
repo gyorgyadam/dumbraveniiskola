@@ -10,7 +10,7 @@ export const Footer = ({ settings }: { settings: Setting }) => {
       <div className="weave" aria-hidden="true" />
       <div className="wrap site-footer__grid">
         <div>
-          <b className="site-footer__name">{settings.siteName || 'Dumbravéni Iskola'}</b>
+          <b className="site-footer__name">{settings.siteName || 'Dumbravéni Magyar Ház'}</b>
           {c?.address ? <div className="address">{c.address}</div> : null}
           {c?.email ? (
             <div>

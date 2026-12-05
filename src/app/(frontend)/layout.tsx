@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getGlobals()
-  const name = settings.siteName || 'Dumbravéni Iskola'
+  const name = settings.siteName || 'Dumbravéni Magyar Ház'
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
     title: { default: name, template: `%s – ${name}` },

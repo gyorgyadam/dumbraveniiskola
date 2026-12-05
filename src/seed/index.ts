@@ -150,7 +150,7 @@ const seed = async () => {
 
   const rolunk = await mkPage({
     title: 'Rólunk',
-    eyebrow: 'Dumbravéni Iskola',
+    eyebrow: 'Dumbravéni Magyar Ház',
     intro: 'Magyar nyelvű oktatás és közösségi élet egy kis moldvai csángó faluban, 2011 óta.',
     layout: [
       placeholder(
@@ -165,7 +165,7 @@ const seed = async () => {
     layout: [placeholder('[Tartalom – Tamással egyeztetve]')],
   })
   const iskola = await mkPage({
-    title: 'Az iskola és az óvoda',
+    title: 'A Magyar Ház',
     intro: 'A Francesca Ház: tanterem, napközis óvoda és közösségi ház.',
     layout: [placeholder('[Hogyan működik, korosztályok, egy nap nálunk – Tamással egyeztetve]')],
   })
@@ -241,7 +241,7 @@ const seed = async () => {
       items: [
         {
           ...pageLink('Rólunk', rolunk),
-          children: [pageLink('Dumbravén és a csángók', csangok), pageLink('Az iskola és az óvoda', iskola)],
+          children: [pageLink('Dumbravén és a csángók', csangok), pageLink('A Magyar Ház', iskola)],
         },
         pageLink('Tanulás nálunk', tanulas),
         pageLink('Glokális tanterem', glokalis),
@@ -260,7 +260,7 @@ const seed = async () => {
       hero: {
         eyebrow: 'Magyar oktatás Csángóföldön, 2011 óta',
         title: 'Egy kis moldvai faluból a nagyvilágba',
-        text: 'A dumbravéni iskola és óvoda a csángó gyerekek magyar nyelvű tanulásának, játékának és közösségének otthona a Francesca Házban.',
+        text: 'A Dumbravéni Magyar Ház a csángó gyerekek magyar nyelvű tanulásának, játékának és közösségének otthona a Francesca Házban.',
         image: img.hero ?? undefined,
         imageCaption: img.hero ? 'Őszi kirándulás Dumbravén határában' : undefined,
         buttons: [pageLink('Ismerj meg minket', rolunk), pageLink('A Glokális tanterem', glokalis)],
@@ -310,8 +310,8 @@ const seed = async () => {
   await payload.updateGlobal({
     slug: 'settings',
     data: {
-      siteName: 'Dumbravéni Iskola',
-      tagline: 'Magyar nyelvű iskola és óvoda a moldvai csángó Dumbravénben',
+      siteName: 'Dumbravéni Magyar Ház',
+      tagline: 'Magyar nyelvű tanulás és közösség a moldvai csángó Dumbravénben, a Francesca Házban',
       draftBanner: 'Munkaváltozat – nem végleges. A [szögletes zárójelek] kitöltendő adatokat jelölik.',
       contact: {
         address: 'Dumbrăveni, Fundu Răcăciuni község\nBákó megye, Románia',

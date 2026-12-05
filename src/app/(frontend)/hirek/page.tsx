@@ -31,7 +31,7 @@ export default async function NewsIndex({ searchParams }: Props) {
     <>
       <section className="page-head">
         <div className="wrap page-head__inner">
-          <span className="eyebrow">Dumbravéni Iskola</span>
+          <span className="eyebrow">Dumbravéni Magyar Ház</span>
           <h1>{activeTag ? `Hírek – ${activeTag.name}` : 'Hírek'}</h1>
         </div>
         <div className="hero__stitch" aria-hidden="true" />
