@@ -29,7 +29,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: ' – Dumbravéni Iskola' },
+    meta: { titleSuffix: ' – Dumbravéni Magyar Ház' },
     dateFormat: 'yyyy. MM. dd. HH:mm',
   },
   i18n: {
@@ -54,7 +54,7 @@ export default buildConfig({
       collections: ['pages', 'news'],
       uploadsCollection: 'media',
       generateTitle: ({ doc }) =>
-        doc?.title ? `${doc.title} – Dumbravéni Iskola` : 'Dumbravéni Iskola',
+        doc?.title ? `${doc.title} – Dumbravéni Magyar Ház` : 'Dumbravéni Magyar Ház',
       generateDescription: ({ doc }) => doc?.excerpt || doc?.intro || '',
       generateURL: ({ doc, collectionSlug }) =>
         `${serverURL}${collectionSlug === 'news' ? '/hirek' : ''}/${doc?.slug ?? ''}`,

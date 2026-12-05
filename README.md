@@ -1,6 +1,6 @@
-# Dumbravéni Iskola – weboldal
+# Dumbravéni Magyar Ház – weboldal
 
-A moldvai csángó Dumbravén magyar iskolájának és óvodájának weboldala.
+A moldvai csángó Dumbravén Magyar Házának (Francesca Ház) weboldala.
 **Payload CMS 3 + Next.js 16**, SQLite adatbázissal, egyetlen konténerben.
 
 Az MVP szándékosan csak a Payload natív funkcióit használja: gyűjtemények, globálok,
