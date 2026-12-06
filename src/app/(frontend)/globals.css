@@ -188,36 +188,26 @@ h1, h2, h3 { font-family: var(--font-slab); margin: 0; line-height: 1.15; text-w
   .nav { gap: 2px 14px; font-size: 14px; }
 }
 
-/* Adomány (QR-kód) blokk */
-.donate { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+/* Adomány (banki adatok) blokk */
+.donate { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: start; }
+.donate--single { grid-template-columns: minmax(0, 1fr); max-width: 840px; }
 .donate h2 { font-size: 26px; }
 .donate__intro { color: var(--muted); margin: 8px 0 18px; }
-.donate__amounts { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.donate__amounts legend { font-size: 13px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
-.donate__chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
-.donate__chip:hover { border-color: var(--green); }
-.donate__chip[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
-.donate__chip--plain { font-weight: 500; }
-.donate__chip:focus-visible, .donate__copy:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
-.donate__custom { display: flex; flex-direction: column; gap: 6px; max-width: 240px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
-.donate__custom input { min-height: 44px; border: 1.5px solid var(--line); border-radius: 6px; padding: 0 12px; font: inherit; font-size: 18px; color: var(--ink); }
-.donate__details { margin: 18px 0 0; border-top: 1px solid var(--line); }
+.donate__details { margin: 0; border-top: 1px solid var(--line); }
 .donate__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .donate__row dt { color: var(--soft); }
 .donate__row dd { margin: 0; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.donate__row dd span { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.donate__row dd span { font-variant-numeric: tabular-nums; overflow-wrap: break-word; min-width: 0; }
 .donate__copy { flex: none; border: 0; background: none; color: var(--red); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 0 6px 8px; }
+.donate__copy:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.donate__pay { margin-top: 20px; }
 .donate__note { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
-.donate__qr { margin: 0; text-align: center; position: sticky; top: 90px; }
-.donate__code { aspect-ratio: 1; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
-.donate__code svg { width: 100%; height: 100%; display: block; }
-.donate__qr figcaption { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 14px; color: var(--muted); }
-.donate__qr figcaption b { font-family: var(--font-slab); font-size: 22px; color: var(--green); }
-.donate__mobile { display: none; }
-.donate__save { justify-content: center; border-color: var(--line); margin-top: 6px; }
+.donate__qr { margin: 0; text-align: center; }
+.donate__code { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.donate__code img { width: 100%; height: auto; display: block; }
+.donate__qr figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); }
 @media (max-width: 760px) {
   .donate { grid-template-columns: 1fr; padding: 20px; }
-  .donate__qr { position: static; max-width: 320px; margin-inline: auto; }
-  .donate__mobile { display: block; }
+  .donate__qr { max-width: 280px; margin-inline: auto; }
   .donate__row { grid-template-columns: 1fr; gap: 2px; }
 }

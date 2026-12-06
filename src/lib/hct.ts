@@ -1,11 +1,9 @@
 /**
- * MNB QR-kód szabvány (HCT, „átutalás indítására szolgáló QR-kód”).
- * A kedvezményezett készíti; a fizető a bankappjával beolvassa, és a kitöltött
- * átutalást jóváhagyja. Szerződés és közvetítő nélkül működik, minden magyar
- * banki alkalmazás köteles beolvasni (2024. szeptember 1. óta).
+ * Magyar bankszámlaszám-segédfüggvények: ellenőrzés, IBAN-számítás, formázás.
  *
- * Formátum: 17 mező, mindegyik után LF; az üres mezők is szerepelnek.
- * Forrás: MNB, „Útmutató a QR-kód alkalmazásához az azonnali fizetési rendszerben”.
+ * Megjegyzés: saját QR-kódot az átutaláshoz nem generálunk. A régi (2019-es)
+ * MNB QR-formátumot 2024. szeptember 1. óta egyetlen bankapp sem olvassa be, az
+ * új qvik-QR-t pedig csak GIRO-szerződéses fizetési szolgáltató állíthat elő.
  */
 
 const WEIGHTS = [9, 7, 3, 1]
@@ -38,59 +36,4 @@ export const formatIban = (iban: string) => iban.replace(/(.{4})/g, '$1 ').trim(
 export const formatAccount = (account: string) => {
   const d = normalizeAccount(account)
   return d ? d.match(/.{8}/g)!.join('-') : account
-}
-
-/** Érvényesség vége: YYYYMMDDhhmmss+Z, budapesti idő szerint. */
-export const validityString = (date: Date): string => {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Budapest',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-      timeZoneName: 'shortOffset',
-    })
-      .formatToParts(date)
-      .map((p) => [p.type, p.value]),
-  )
-  const offset = Number(String(parts.timeZoneName).replace('GMT', '') || 0)
-  return `${parts.year}${parts.month}${parts.day}${parts.hour}${parts.minute}${parts.second}+${offset}`
-}
-
-/** Csak az MNB által engedett karakterek: alap ASCII és magyar ékezetes betűk. */
-const clean = (s: string, max: number) =>
-  s
-    .replace(/[^\x20-\x7EáéíóöőúüűÁÉÍÓÖŐÚÜŰ]/g, '')
-    .trim()
-    .slice(0, max)
-
-export type HctInput = {
-  bic: string
-  name: string
-  iban: string
-  /** Forintban; üresen hagyva az adományozó maga írja be az összeget. */
-  amount?: number | null
-  remittance?: string | null
-  validUntil: Date
-}
-
-export const hctPayload = ({ bic, name, iban, amount, remittance, validUntil }: HctInput): string => {
-  const fields = [
-    'HCT',
-    '001',
-    '1',
-    bic.trim().toUpperCase(),
-    clean(name, 70),
-    iban.replace(/\s/g, '').toUpperCase(),
-    amount && amount > 0 ? `HUF${String(Math.round(amount)).padStart(12, '0')}` : '',
-    validityString(validUntil),
-    '', // fizetési helyzet azonosító
-    remittance ? clean(remittance, 70) : '',
-    '', '', '', '', '', '', '', // bolt, eszköz, számla, ügyfél, tranzakció, hűség, NAV
-  ]
-  return fields.map((f) => `${f}\n`).join('')
 }

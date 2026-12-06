@@ -278,15 +278,21 @@ export interface Page {
             account: string;
             bic: string;
             remittance?: string | null;
-            amounts?:
-              | {
-                  value: number;
-                  id?: string | null;
-                }[]
-              | null;
-            allowCustom?: boolean | null;
             /**
-             * Nem kötelező. Pl. adóigazolás, keresztszülő-befizetés közleménye.
+             * Csak a bank vagy egy fizetési szolgáltató (pl. SimplePay, Barion) által kiadott qvik-QR tölthető fel. Saját készítésű QR-kódot a bankappok 2024. szeptember 1. óta nem fogadnak el.
+             */
+            qrImage?: (number | null) | Media;
+            qrCaption?: string | null;
+            /**
+             * Pl. „Adományozok bankkártyával”.
+             */
+            payLinkLabel?: string | null;
+            /**
+             * A fizetési szolgáltató adományoldala (SimplePay, Barion, PayPal stb.).
+             */
+            payLinkUrl?: string | null;
+            /**
+             * Nem kötelező. Pl. adószám az 1%-hoz, keresztszülő-befizetés közleménye.
              */
             note?: string | null;
             id?: string | null;
@@ -815,13 +821,10 @@ export interface PagesSelect<T extends boolean = true> {
               account?: T;
               bic?: T;
               remittance?: T;
-              amounts?:
-                | T
-                | {
-                    value?: T;
-                    id?: T;
-                  };
-              allowCustom?: T;
+              qrImage?: T;
+              qrCaption?: T;
+              payLinkLabel?: T;
+              payLinkUrl?: T;
               note?: T;
               id?: T;
               blockName?: T;
