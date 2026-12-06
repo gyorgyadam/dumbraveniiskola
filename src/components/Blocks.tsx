@@ -8,7 +8,9 @@ import { RichText } from './RichText'
 import { SmartLink } from './SmartLink'
 import { TeachersList } from './Teachers'
 import { VideoEmbed } from './VideoEmbed'
+import { DonationBox } from './DonationBox'
 import { embedUrl } from '@/lib/video'
+import { formatAccount, formatIban, toIban } from '@/lib/hct'
 
 type Block = NonNullable<Page['layout']>[number]
 
@@ -147,6 +149,28 @@ const BlockView = async ({ block }: { block: Block }) => {
           </div>
         </div>
       )
+    case 'donation': {
+      const iban = toIban(block.account)
+      if (!iban) return null
+      return (
+        <div className="wrap block">
+          <DonationBox
+            title={block.title}
+            intro={block.intro}
+            beneficiary={block.beneficiary}
+            bank={block.bank}
+            account={formatAccount(block.account)}
+            iban={iban}
+            ibanPretty={formatIban(iban)}
+            bic={block.bic.trim().toUpperCase()}
+            remittance={block.remittance}
+            amounts={(block.amounts || []).map((a) => a.value).filter((v): v is number => typeof v === 'number' && v > 0)}
+            allowCustom={block.allowCustom !== false}
+            note={block.note}
+          />
+        </div>
+      )
+    }
     default:
       return null
   }

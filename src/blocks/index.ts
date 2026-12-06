@@ -1,6 +1,7 @@
 import type { Block } from 'payload'
 
 import { linkFields } from '../fields/link'
+import { normalizeAccount } from '../lib/hct'
 
 export const RichTextBlock: Block = {
   slug: 'richText',
@@ -152,6 +153,89 @@ export const StatsBlock: Block = {
   ],
 }
 
+export const DonationBlock: Block = {
+  slug: 'donation',
+  labels: { singular: 'Adomány (QR-kód)', plural: 'Adomány (QR-kód)' },
+  fields: [
+    { name: 'title', label: 'Cím', type: 'text', defaultValue: 'Támogass egy QR-kóddal' },
+    {
+      name: 'intro',
+      label: 'Bevezető',
+      type: 'textarea',
+      defaultValue:
+        'Válassz összeget, és olvasd be a QR-kódot a bankod mobilalkalmazásával: az átutalás adatai maguktól kitöltődnek.',
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'beneficiary',
+          label: 'Kedvezményezett',
+          type: 'text',
+          required: true,
+          defaultValue: 'Moldvai Értékekért és Közösségekért Alapítvány',
+          maxLength: 70,
+        },
+        { name: 'bank', label: 'Bank neve', type: 'text', defaultValue: 'OTP Bank' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'account',
+          label: 'Számlaszám',
+          type: 'text',
+          required: true,
+          admin: { description: '16 vagy 24 jegyű magyar számlaszám. Az IBAN-t az oldal számolja ki belőle.' },
+          validate: (value: unknown) =>
+            typeof value === 'string' && normalizeAccount(value)
+              ? true
+              : 'Érvénytelen számlaszám (az ellenőrző számjegy nem stimmel).',
+        },
+        {
+          name: 'bic',
+          label: 'BIC (SWIFT)',
+          type: 'text',
+          required: true,
+          defaultValue: 'OTPVHUHB',
+          validate: (value: unknown) =>
+            typeof value === 'string' && /^[A-Z0-9]{8}([A-Z0-9]{3})?$/i.test(value.trim())
+              ? true
+              : 'A BIC 8 vagy 11 karakter.',
+        },
+      ],
+    },
+    {
+      name: 'remittance',
+      label: 'Közlemény',
+      type: 'text',
+      defaultValue: 'Dumbravén adomány',
+      maxLength: 70,
+    },
+    {
+      name: 'amounts',
+      label: 'Felkínált összegek (Ft)',
+      type: 'array',
+      labels: { singular: 'Összeg', plural: 'Összegek' },
+      defaultValue: [{ value: 2000 }, { value: 5000 }, { value: 10000 }, { value: 20000 }],
+      fields: [{ name: 'value', label: 'Összeg (Ft)', type: 'number', required: true, min: 100 }],
+    },
+    {
+      name: 'allowCustom',
+      label: '„Más összeg” lehetőség',
+      type: 'checkbox',
+      defaultValue: true,
+    },
+    {
+      name: 'note',
+      label: 'Megjegyzés a doboz alján',
+      type: 'textarea',
+      admin: { description: 'Nem kötelező. Pl. adóigazolás, keresztszülő-befizetés közleménye.' },
+    },
+  ],
+}
+
 export const pageBlocks: Block[] = [
   RichTextBlock,
   ImageBlock,
@@ -163,4 +247,5 @@ export const pageBlocks: Block[] = [
   QuoteBlock,
   VideoBlock,
   StatsBlock,
+  DonationBlock,
 ]
