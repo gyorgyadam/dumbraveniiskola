@@ -155,15 +155,14 @@ export const StatsBlock: Block = {
 
 export const DonationBlock: Block = {
   slug: 'donation',
-  labels: { singular: 'Adomány (QR-kód)', plural: 'Adomány (QR-kód)' },
+  labels: { singular: 'Adomány (banki adatok)', plural: 'Adomány (banki adatok)' },
   fields: [
-    { name: 'title', label: 'Cím', type: 'text', defaultValue: 'Támogass egy QR-kóddal' },
+    { name: 'title', label: 'Cím', type: 'text', defaultValue: 'Támogass átutalással' },
     {
       name: 'intro',
       label: 'Bevezető',
       type: 'textarea',
-      defaultValue:
-        'Válassz összeget, és olvasd be a QR-kódot a bankod mobilalkalmazásával: az átutalás adatai maguktól kitöltődnek.',
+      defaultValue: 'Az adatokat egy kattintással kimásolhatod, és beillesztheted a bankod alkalmazásába.',
     },
     {
       type: 'row',
@@ -214,24 +213,40 @@ export const DonationBlock: Block = {
       maxLength: 70,
     },
     {
-      name: 'amounts',
-      label: 'Felkínált összegek (Ft)',
-      type: 'array',
-      labels: { singular: 'Összeg', plural: 'Összegek' },
-      defaultValue: [{ value: 2000 }, { value: 5000 }, { value: 10000 }, { value: 20000 }],
-      fields: [{ name: 'value', label: 'Összeg (Ft)', type: 'number', required: true, min: 100 }],
+      name: 'qrImage',
+      label: 'qvik-QR kép (nem kötelező)',
+      type: 'upload',
+      relationTo: 'media',
+      admin: {
+        description:
+          'Csak a bank vagy egy fizetési szolgáltató (pl. SimplePay, Barion) által kiadott qvik-QR tölthető fel. Saját készítésű QR-kódot a bankappok 2024. szeptember 1. óta nem fogadnak el.',
+      },
     },
+    { name: 'qrCaption', label: 'Felirat a QR-kód alatt', type: 'text' },
     {
-      name: 'allowCustom',
-      label: '„Más összeg” lehetőség',
-      type: 'checkbox',
-      defaultValue: true,
+      type: 'row',
+      fields: [
+        {
+          name: 'payLinkLabel',
+          label: 'Fizetési link felirata',
+          type: 'text',
+          admin: { description: 'Pl. „Adományozok bankkártyával”.' },
+        },
+        {
+          name: 'payLinkUrl',
+          label: 'Fizetési link (URL)',
+          type: 'text',
+          admin: { description: 'A fizetési szolgáltató adományoldala (SimplePay, Barion, PayPal stb.).' },
+          validate: (value: unknown) =>
+            !value || (typeof value === 'string' && /^https:\/\//.test(value)) ? true : 'https:// kezdetű címet adj meg.',
+        },
+      ],
     },
     {
       name: 'note',
       label: 'Megjegyzés a doboz alján',
       type: 'textarea',
-      admin: { description: 'Nem kötelező. Pl. adóigazolás, keresztszülő-befizetés közleménye.' },
+      admin: { description: 'Nem kötelező. Pl. adószám az 1%-hoz, keresztszülő-befizetés közleménye.' },
     },
   ],
 }

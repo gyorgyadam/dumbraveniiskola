@@ -152,6 +152,7 @@ const BlockView = async ({ block }: { block: Block }) => {
     case 'donation': {
       const iban = toIban(block.account)
       if (!iban) return null
+      const qrSrc = mediaUrl(block.qrImage, 'card')
       return (
         <div className="wrap block">
           <DonationBox
@@ -164,8 +165,17 @@ const BlockView = async ({ block }: { block: Block }) => {
             ibanPretty={formatIban(iban)}
             bic={block.bic.trim().toUpperCase()}
             remittance={block.remittance}
-            amounts={(block.amounts || []).map((a) => a.value).filter((v): v is number => typeof v === 'number' && v > 0)}
-            allowCustom={block.allowCustom !== false}
+            qr={
+              qrSrc
+                ? { src: qrSrc, alt: `qvik-QR-kód: átutalás – ${block.beneficiary}` }
+                : null
+            }
+            qrCaption={block.qrCaption}
+            payLink={
+              block.payLinkUrl && block.payLinkLabel
+                ? { label: block.payLinkLabel, url: block.payLinkUrl }
+                : null
+            }
             note={block.note}
           />
         </div>
