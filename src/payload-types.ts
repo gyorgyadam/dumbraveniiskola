@@ -267,6 +267,32 @@ export interface Page {
             blockName?: string | null;
             blockType: 'stats';
           }
+        | {
+            title?: string | null;
+            intro?: string | null;
+            beneficiary: string;
+            bank?: string | null;
+            /**
+             * 16 vagy 24 jegyű magyar számlaszám. Az IBAN-t az oldal számolja ki belőle.
+             */
+            account: string;
+            bic: string;
+            remittance?: string | null;
+            amounts?:
+              | {
+                  value: number;
+                  id?: string | null;
+                }[]
+              | null;
+            allowCustom?: boolean | null;
+            /**
+             * Nem kötelező. Pl. adóigazolás, keresztszülő-befizetés közleménye.
+             */
+            note?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'donation';
+          }
       )[]
     | null;
   /**
@@ -776,6 +802,27 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     id?: T;
                   };
+              id?: T;
+              blockName?: T;
+            };
+        donation?:
+          | T
+          | {
+              title?: T;
+              intro?: T;
+              beneficiary?: T;
+              bank?: T;
+              account?: T;
+              bic?: T;
+              remittance?: T;
+              amounts?:
+                | T
+                | {
+                    value?: T;
+                    id?: T;
+                  };
+              allowCustom?: T;
+              note?: T;
               id?: T;
               blockName?: T;
             };
