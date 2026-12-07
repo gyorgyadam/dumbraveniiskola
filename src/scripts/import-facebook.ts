@@ -24,8 +24,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
-import { excerptFrom, type FbPost, parsePosts, titleFrom } from '../import/facebook'
-import { slugify } from '../fields/slug'
+import { altFrom, excerptFrom, type FbPost, parsePosts, slugFrom, titleFrom } from '../import/facebook'
 import { toLexical } from '../seed/lexical'
 
 const env = (k: string) => process.env[k]?.trim() || undefined
@@ -82,7 +81,7 @@ const run = async () => {
         const m = await payload.create({
           collection: 'media',
           data: {
-            alt: img.description?.slice(0, 160) || `${title} – ${i + 1}. kép`,
+            alt: altFrom(img.description, title, i),
             caption: img.description,
             consent: false,
           },
@@ -96,7 +95,7 @@ const run = async () => {
     }
 
     const body = [p.text, ...p.links].filter(Boolean).join('\n')
-    let slug = slugify(`${title}-${day}`).slice(0, 90)
+    let slug = slugFrom(title, day)
     const clash = await payload.count({ collection: 'news', where: { slug: { equals: slug } } })
     if (clash.totalDocs > 0) slug = `${slug}-${p.importId.slice(-4)}`
 

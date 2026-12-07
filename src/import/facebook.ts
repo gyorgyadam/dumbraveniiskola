@@ -9,6 +9,8 @@ import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 
+import { slugify } from '../fields/slug'
+
 /** Egy bejegyzés, ahogy a weboldal számára szükséges. */
 export type FbPost = {
   /** Stabil azonosító: ugyanarra a posztra minden futáskor ugyanaz. */
@@ -154,3 +156,30 @@ export const excerptFrom = (text: string): string | undefined => {
   const cut = flat.slice(0, 200)
   return `${cut.slice(0, cut.lastIndexOf(' ')).trim()}…`
 }
+
+/**
+ * Rövid URL-részlet: a cím első legfeljebb 6 szava (max. ~50 karakter) + a nap.
+ * Pl. „tegnap-pokolpatakon-es-klezsen-tartottunk-robotika-2026-11-28”.
+ */
+export const slugFrom = (title: string, day: string): string => {
+  const words = slugify(title).split('-').filter(Boolean)
+  const kept: string[] = []
+  for (const w of words) {
+    if (kept.length >= 6 || [...kept, w].join('-').length > 50) break
+    kept.push(w)
+  }
+  return [...kept, day].join('-')
+}
+
+/** Rövid szöveg legfeljebb `max` karakterig, szóhatáron vágva, „…”-tal. */
+export const clip = (text: string, max: number): string => {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  if (flat.length <= max) return flat
+  const cut = flat.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max * 0.5 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?–-]+$/u, '')}…`
+}
+
+/** A kép alternatív szövege: a Facebook-képleírás eleje (max. 125 karakter, szóhatáron), vagy a cím. */
+export const altFrom = (description: string | undefined, title: string, index: number): string =>
+  description?.trim() ? clip(description, 125) : `${clip(title, 100)} – ${index + 1}. kép`

@@ -175,6 +175,34 @@ docker compose run --rm -v /root/fb-export:/fb-export:ro tools \
 
 Az export gyerekfotókat tartalmaz: a behozatal után töröld a szerverről (`rm -rf /root/fb-export`).
 
+## 10. Az importált hírek utólagos rendbetétele
+
+A 2026-12-05-i Facebook-import hosszú (≈90 karakteres) URL-részleteket és szó közepén
+elvágott alternatív képszövegeket adott. Ez a szkript rövidre cseréli az URL-részletet a még
+**piszkozat** hírekben (a megjelentekhez nem nyúl), és szóhatáron vágja az alt szövegeket.
+Futtatás előtt készíts mentést (8. pont).
+
+```bash
+cd /opt/dumbraveniiskola/deploy
+docker compose run --rm tools node_modules/.bin/payload run src/scripts/fix-import.ts   # csak listáz
+docker compose run --rm -e FIX_APPLY=1 tools \
+  node_modules/.bin/payload run src/scripts/fix-import.ts                                # elmenti
+```
+
+## 11. Keresők és megosztás
+
+- **Oldaltérkép:** `https://<DOMAIN>/sitemap.xml`, **robots:** `/robots.txt`, **RSS:** `/hirek/feed.xml`.
+  Mindhárom magától frissül; a piszkozatok nem kerülnek bele.
+- **Megosztási kép:** minden oldal és hír `og:image`-e egy 1200×630-as JPEG (`/og/<kép-azonosító>.jpg`),
+  a kép fókuszpontja körül kivágva. A forrás sorrendben: a SEO-fül képe → borító- vagy fejléckép →
+  a hír galériája → a kezdőlap nyitóképe. Csak „Nyilvánosan megjelenhet” jelölésű kép lehet.
+  Ha a Facebook a régi előnézetet mutatja: <https://developers.facebook.com/tools/debug/> → „Scrape Again”.
+- **Google Search Console:** <https://search.google.com/search-console> → *Tartomány* típusú tulajdon
+  (`dumbravenimagyarhaz.org`) → a kapott TXT-rekordot vedd fel a Rackhost DNS-kezelőjében → igazolás →
+  *Webhelytérképek* → `sitemap.xml`. A régi domaint (`dumbraveniskola.org`) is vedd fel ugyanígy, majd a
+  régi tulajdon *Beállítások → Címváltozás* menüjében jelezd az átköltözést.
+- **Bing Webmaster Tools:** <https://www.bing.com/webmasters> → „Importálás a Google Search Console-ból”.
+
 ## Hibaelhárítás
 
 - **Nincs HTTPS / tanúsítványhiba:** a DNS még nem a szerverre mutat (`nslookup`), vagy a 80/443-as
