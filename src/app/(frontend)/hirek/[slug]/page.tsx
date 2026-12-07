@@ -7,6 +7,17 @@ import type { Tag } from '@/payload-types'
 import { formatDate } from '@/lib/format'
 import { focal, mediaUrl } from '@/lib/media'
 import { isPreview, payloadClient } from '@/lib/payload'
+import { getGlobals } from '@/lib/queries'
+import { excerptRepeatsContent } from '@/lib/richtext'
+import {
+  absoluteUrl,
+  DEFAULT_SITE_NAME,
+  jsonLd,
+  ogImage,
+  pageMetadata,
+  siteUrl,
+  stripSiteSuffix,
+} from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,12 +38,20 @@ const getNews = async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = await getNews((await params).slug)
   if (!item) return {}
-  const image = mediaUrl(item.meta?.image || item.coverImage, 'card')
-  return {
-    title: item.meta?.title || item.title,
-    description: item.meta?.description || item.excerpt || undefined,
-    openGraph: image ? { images: [image] } : undefined,
-  }
+  const { home, settings } = await getGlobals()
+  return pageMetadata({
+    title: stripSiteSuffix(item.meta?.title, settings.siteName || undefined) || item.title,
+    description: item.meta?.description || item.excerpt,
+    path: `/hirek/${item.slug}`,
+    images: [item.meta?.image, item.coverImage, ...(item.gallery || [])],
+    fallbackImage: home.hero?.image,
+    siteName: settings.siteName,
+    article: {
+      publishedTime: item.publishedAt,
+      modifiedTime: item.updatedAt,
+      tags: (item.tags || []).flatMap((t) => (typeof t === 'object' && t?.name ? [t.name] : [])),
+    },
+  })
 }
 
 export default async function NewsItem({ params }: Props) {
@@ -40,8 +59,32 @@ export default async function NewsItem({ params }: Props) {
   if (!item) notFound()
   const cover = mediaUrl(item.coverImage, 'hero')
   const tags = (item.tags || []).filter((t): t is Tag => typeof t === 'object')
+  const { settings } = await getGlobals()
+  const showExcerpt = Boolean(item.excerpt) && !excerptRepeatsContent(item.excerpt, item.content)
+  const image = ogImage(item.coverImage) || (item.gallery || []).map(ogImage).find(Boolean)
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: item.title.slice(0, 110),
+    description: item.excerpt || undefined,
+    datePublished: item.publishedAt || undefined,
+    dateModified: item.updatedAt,
+    mainEntityOfPage: absoluteUrl(`/hirek/${item.slug}`),
+    image: image ? [image.url] : undefined,
+    author: {
+      '@type': 'Organization',
+      name: settings.siteName || DEFAULT_SITE_NAME,
+      url: siteUrl(),
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: settings.siteName || DEFAULT_SITE_NAME,
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/apple-icon.png') },
+    },
+  }
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(articleLd)} />
       <section className="page-head">
         <div className="narrow page-head__inner" style={{ paddingBottom: cover ? 72 : undefined }}>
           <div className="article-meta">
@@ -51,12 +94,16 @@ export default async function NewsItem({ params }: Props) {
             ))}
           </div>
           <h1>{item.title}</h1>
-          {item.excerpt ? <p>{item.excerpt}</p> : null}
+          {showExcerpt ? <p>{item.excerpt}</p> : null}
         </div>
       </section>
       {cover ? (
         <div className="narrow article-cover">
-          <img src={cover} alt={typeof item.coverImage === 'object' ? item.coverImage?.alt || '' : ''} style={{ objectPosition: focal(item.coverImage) }} />
+          <img
+            src={cover}
+            alt={typeof item.coverImage === 'object' ? item.coverImage?.alt || '' : ''}
+            style={{ objectPosition: focal(item.coverImage) }}
+          />
         </div>
       ) : null}
       <div className="narrow band">
@@ -66,7 +113,14 @@ export default async function NewsItem({ params }: Props) {
             {item.gallery.map((img, i) => {
               const src = mediaUrl(img, 'card')
               if (!src) return null
-              return <img key={i} src={src} alt={typeof img === 'object' ? img?.alt || '' : ''} loading="lazy" />
+              return (
+                <img
+                  key={i}
+                  src={src}
+                  alt={typeof img === 'object' ? img?.alt || '' : ''}
+                  loading="lazy"
+                />
+              )
             })}
           </div>
         ) : null}

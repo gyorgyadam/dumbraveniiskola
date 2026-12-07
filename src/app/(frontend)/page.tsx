@@ -1,12 +1,46 @@
+import type { Metadata } from 'next'
+
 import { GuestWall } from '@/components/GuestWall'
 import { NewsCard } from '@/components/NewsCard'
 import { SmartLink } from '@/components/SmartLink'
 import { TeachersList } from '@/components/Teachers'
 import { focal, mediaUrl } from '@/lib/media'
 import { getGlobals, getGuests, getLatestNews, getTeachers } from '@/lib/queries'
+import { absoluteUrl, DEFAULT_SITE_NAME, jsonLd, pageMetadata, siteUrl } from '@/lib/seo'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { home, settings } = await getGlobals()
+  const name = settings.siteName || DEFAULT_SITE_NAME
+  return pageMetadata({
+    title: name,
+    absoluteTitle: true,
+    description: settings.tagline || home.hero?.text,
+    path: '/',
+    images: [home.hero?.image],
+    siteName: name,
+  })
+}
+
+/** Szervezet-leírás a keresőknek (név, cím, Facebook-oldal). */
+const organizationLd = (settings: Awaited<ReturnType<typeof getGlobals>>['settings']) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: settings.siteName || DEFAULT_SITE_NAME,
+  url: siteUrl(),
+  logo: absoluteUrl('/apple-icon.png'),
+  description: settings.tagline || undefined,
+  email: settings.contact?.email || undefined,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Dumbrăveni',
+    addressRegion: 'Bacău',
+    addressCountry: 'RO',
+  },
+  sameAs: [settings.contact?.facebook].filter(Boolean),
+})
 
 export default async function HomePage() {
-  const { home } = await getGlobals()
+  const { home, settings } = await getGlobals()
   const hero = home.hero
   const heroImg = mediaUrl(hero?.image, 'hero')
   const [news, guests, teachers] = await Promise.all([
@@ -17,6 +51,10 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(organizationLd(settings))}
+      />
       <section
         className="hero"
         style={
@@ -35,7 +73,11 @@ export default async function HomePage() {
           {hero?.buttons?.length ? (
             <div className="row" style={{ marginTop: 6 }}>
               {hero.buttons.map((b, i) => (
-                <SmartLink key={b.id} link={b} className={`btn ${i === 0 ? 'btn--light' : 'btn--ghost'}`} />
+                <SmartLink
+                  key={b.id}
+                  link={b}
+                  className={`btn ${i === 0 ? 'btn--light' : 'btn--ghost'}`}
+                />
               ))}
             </div>
           ) : null}
@@ -52,7 +94,12 @@ export default async function HomePage() {
               return (
                 <article className="card" key={p.id}>
                   {img ? (
-                    <img className="card__img" src={img} alt="" style={{ objectPosition: focal(p.image) }} />
+                    <img
+                      className="card__img"
+                      src={img}
+                      alt=""
+                      style={{ objectPosition: focal(p.image) }}
+                    />
                   ) : (
                     <div className="card__ph" />
                   )}
@@ -89,7 +136,9 @@ export default async function HomePage() {
               {home.guests?.title ? <h2>{home.guests.title}</h2> : null}
               <span className="stitch" aria-hidden="true" />
             </div>
-            {home.guests?.link?.label ? <SmartLink link={home.guests.link} className="more" /> : null}
+            {home.guests?.link?.label ? (
+              <SmartLink link={home.guests.link} className="more" />
+            ) : null}
           </div>
           <GuestWall guests={guests} />
         </section>

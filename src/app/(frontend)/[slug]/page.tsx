@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { Blocks } from '@/components/Blocks'
 import { mediaUrl } from '@/lib/media'
 import { isPreview, payloadClient } from '@/lib/payload'
+import { getGlobals } from '@/lib/queries'
+import { pageMetadata, stripSiteSuffix } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -24,12 +26,15 @@ const getPage = async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPage((await params).slug)
   if (!page) return {}
-  const image = mediaUrl(page.meta?.image || page.heroImage, 'card')
-  return {
-    title: page.meta?.title || page.title,
-    description: page.meta?.description || page.intro || undefined,
-    openGraph: image ? { images: [image] } : undefined,
-  }
+  const { home, settings } = await getGlobals()
+  return pageMetadata({
+    title: stripSiteSuffix(page.meta?.title, settings.siteName || undefined) || page.title,
+    description: page.meta?.description || page.intro,
+    path: `/${page.slug}`,
+    images: [page.meta?.image, page.heroImage],
+    fallbackImage: home.hero?.image,
+    siteName: settings.siteName,
+  })
 }
 
 export default async function Page({ params }: Props) {

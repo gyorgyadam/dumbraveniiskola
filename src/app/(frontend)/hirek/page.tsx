@@ -4,10 +4,38 @@ import type { Where } from 'payload'
 
 import { NewsCard } from '@/components/NewsCard'
 import { payloadClient } from '@/lib/payload'
-
-export const metadata: Metadata = { title: 'Hírek' }
+import { getGlobals } from '@/lib/queries'
+import { pageMetadata } from '@/lib/seo'
 
 type Props = { searchParams: Promise<{ cimke?: string; oldal?: string }> }
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { cimke, oldal } = await searchParams
+  const page = Math.max(1, Number(oldal) || 1)
+  const { home, settings } = await getGlobals()
+  let tagName: string | undefined
+  if (cimke) {
+    const payload = await payloadClient()
+    const res = await payload.find({
+      collection: 'tags',
+      where: { slug: { equals: cimke } },
+      limit: 1,
+    })
+    tagName = res.docs[0]?.name
+  }
+  // A kanonikus URL csak az érvényes címkét és a 2. oldaltól az oldalszámot tartja meg.
+  const qs = new URLSearchParams({
+    ...(tagName && cimke ? { cimke } : {}),
+    ...(page > 1 ? { oldal: String(page) } : {}),
+  }).toString()
+  return pageMetadata({
+    title: tagName ? `Hírek – ${tagName}` : page > 1 ? `Hírek – ${page}. oldal` : 'Hírek',
+    description: 'Hírek és beszámolók a Dumbravéni Magyar Ház életéből.',
+    path: `/hirek${qs ? `?${qs}` : ''}`,
+    fallbackImage: home.hero?.image,
+    siteName: settings.siteName,
+  })
+}
 
 export default async function NewsIndex({ searchParams }: Props) {
   const { cimke, oldal } = await searchParams
@@ -25,7 +53,8 @@ export default async function NewsIndex({ searchParams }: Props) {
     page,
     depth: 1,
   })
-  const qs = (p: number) => `/hirek?${new URLSearchParams({ ...(cimke ? { cimke } : {}), oldal: String(p) })}`
+  const qs = (p: number) =>
+    `/hirek?${new URLSearchParams({ ...(cimke ? { cimke } : {}), oldal: String(p) })}`
 
   return (
     <>
