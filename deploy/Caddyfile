@@ -22,3 +22,11 @@
 www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
 }
+
+# A régi domain (2026-12-07-ig ez volt a fő cím): minden kérés véglegesen (301)
+# átirányítva az új címre, az útvonal megtartásával (pl. /tamogatas → /tamogatas).
+# Feltétel: a régi domain A-rekordjai is erre a szerverre mutassanak, és maradjon
+# előfizetve, amíg a régi linkek forgalmat hoznak.
+dumbraveniskola.org, www.dumbraveniskola.org {
+	redir https://{$DOMAIN}{uri} permanent
+}
