@@ -1,6 +1,6 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, lexicalEditor, UploadFeature } from '@payloadcms/richtext-lexical'
 import { hu } from '@payloadcms/translations/languages/hu'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -14,6 +14,8 @@ import { Pages } from './collections/Pages'
 import { Tags } from './collections/Tags'
 import { Teachers } from './collections/Teachers'
 import { Users } from './collections/Users'
+import { Videos } from './collections/Videos'
+import { VideoBlock } from './blocks'
 import { migrations } from './migrations'
 import { HomePage } from './globals/HomePage'
 import { Navigation } from './globals/Navigation'
@@ -31,14 +33,31 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' – Dumbravéni Magyar Ház' },
     dateFormat: 'yyyy. MM. dd. HH:mm',
+    components: {
+      // Kép beillesztése a vágólapról (Ctrl+V) a feltöltőmezőkbe és a szövegszerkesztőbe.
+      providers: ['/components/admin/PasteImage#PasteImageProvider'],
+    },
   },
   i18n: {
     supportedLanguages: { hu },
     fallbackLanguage: 'hu',
   },
-  collections: [Pages, News, Guests, Teachers, Tags, Media, Users],
+  collections: [Pages, News, Guests, Teachers, Tags, Media, Videos, Users],
   globals: [HomePage, Navigation, SiteSettings],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((f) => f.key !== 'upload'),
+      // A szövegbe csak kép kerülhet; a videó a Videó blokkal (lent: „+” → Videó).
+      UploadFeature({ enabledCollections: ['media'] }),
+      BlocksFeature({ blocks: [VideoBlock] }),
+    ],
+  }),
+  // Videófeltöltés: a fájl ideiglenes fájlba kerül (nem a memóriába), legfeljebb 200 MB.
+  upload: {
+    useTempFiles: true,
+    tempFileDir: process.env.UPLOAD_TMP_DIR || '/tmp',
+    limits: { fileSize: 200 * 1024 * 1024 },
+  },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteAdapter({

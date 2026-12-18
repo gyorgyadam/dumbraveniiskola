@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { linkFields } from '../fields/link'
 import { normalizeAccount } from '../lib/hct'
+import { embedFor } from '../lib/video'
 
 export const RichTextBlock: Block = {
   slug: 'richText',
@@ -111,14 +112,47 @@ export const VideoBlock: Block = {
   labels: { singular: 'Videó', plural: 'Videók' },
   fields: [
     {
+      name: 'source',
+      label: 'Honnan?',
+      type: 'radio',
+      defaultValue: 'link',
+      options: [
+        { label: 'Link (YouTube, Vimeo, Facebook)', value: 'link' },
+        { label: 'Feltöltött videó (Videótár)', value: 'upload' },
+      ],
+      admin: { layout: 'horizontal' },
+    },
+    {
       name: 'url',
-      label: 'YouTube- vagy Vimeo-link',
+      label: 'Videó linkje',
       type: 'text',
-      required: true,
-      validate: (value: unknown) =>
-        typeof value === 'string' && /(youtube\.com|youtu\.be|vimeo\.com)\//.test(value)
+      admin: {
+        condition: (_, siblingData) => siblingData?.source !== 'upload',
+        description:
+          'YouTube, Vimeo vagy Facebook. Facebooknál a legjobb a videó saját linkje ' +
+          '(jobb klikk a videón → „Videó URL-jének másolása”), de egy nyilvános bejegyzés linkje is működik.',
+      },
+      validate: (value: unknown, { siblingData }: { siblingData: Partial<{ source: string }> }) => {
+        if (siblingData?.source === 'upload') return true
+        if (typeof value !== 'string' || !value.trim()) return 'Add meg a videó linkjét.'
+        return embedFor(value)
           ? true
-          : 'Csak YouTube- vagy Vimeo-link adható meg.',
+          : 'Ezt a linket nem tudom beágyazni. YouTube-, Vimeo- vagy Facebook-videó (vagy nyilvános Facebook-bejegyzés) linkje kell.'
+      },
+    },
+    {
+      name: 'file',
+      label: 'Videó',
+      type: 'upload',
+      relationTo: 'videos',
+      admin: {
+        condition: (_, siblingData) => siblingData?.source === 'upload',
+        description:
+          'Válassz a Videótárból, vagy tölts fel újat (MP4, legfeljebb 200 MB). ' +
+          'A nyilvános oldalon csak „Nyilvánosan megjelenhet” jelölésű videó látszik.',
+      },
+      validate: (value: unknown, { siblingData }: { siblingData: Partial<{ source: string }> }) =>
+        siblingData?.source !== 'upload' || value ? true : 'Válassz vagy tölts fel egy videót.',
     },
     { name: 'title', label: 'Cím', type: 'text', required: true },
     { name: 'caption', label: 'Képaláírás', type: 'text' },
@@ -129,7 +163,7 @@ export const VideoBlock: Block = {
       relationTo: 'media',
       admin: {
         description:
-          'Nem kötelező. A videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak.',
+          'Nem kötelező. Linkes videónál a videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak vagy a Facebooknak. Feltöltött videónál ez a nyitókép.',
       },
     },
   ],

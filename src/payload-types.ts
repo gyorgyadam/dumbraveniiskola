@@ -73,6 +73,7 @@ export interface Config {
     teachers: Teacher;
     tags: Tag;
     media: Media;
+    videos: Video;
     users: User;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -88,6 +89,7 @@ export interface Config {
     teachers: TeachersSelect<false> | TeachersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -241,11 +243,19 @@ export interface Page {
             blockType: 'quote';
           }
         | {
-            url: string;
+            source?: ('link' | 'upload') | null;
+            /**
+             * YouTube, Vimeo vagy Facebook. Facebooknál a legjobb a videó saját linkje (jobb klikk a videón → „Videó URL-jének másolása”), de egy nyilvános bejegyzés linkje is működik.
+             */
+            url?: string | null;
+            /**
+             * Válassz a Videótárból, vagy tölts fel újat (MP4, legfeljebb 200 MB). A nyilvános oldalon csak „Nyilvánosan megjelenhet” jelölésű videó látszik.
+             */
+            file?: (number | null) | Video;
             title: string;
             caption?: string | null;
             /**
-             * Nem kötelező. A videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak.
+             * Nem kötelező. Linkes videónál a videó csak kattintásra töltődik be, addig ez (vagy egy egyszerű lejátszó gomb) látszik – így a látogatótól kattintás nélkül nem megy adat a YouTube-nak vagy a Facebooknak. Feltöltött videónál ez a nyitókép.
              */
             poster?: (number | null) | Media;
             id?: string | null;
@@ -383,6 +393,31 @@ export interface Tag {
   slug?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * MP4 (H.264) vagy WebM, legfeljebb 200 MB. A Facebookról letöltött videó jó így. Nagy fájlnál érdemes előbb tömöríteni (pl. HandBrake, „Fast 1080p30” beállítás).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  title: string;
+  /**
+   * Pipáld be, ha a videón nincs felismerhető gyermek, vagy megvan a szülői hozzájárulás. Amíg nincs bepipálva, a videó a nyilvános oldalon sehol nem jelenik meg.
+   */
+  consent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -656,6 +691,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null);
@@ -791,7 +830,9 @@ export interface PagesSelect<T extends boolean = true> {
         video?:
           | T
           | {
+              source?: T;
               url?: T;
+              file?: T;
               title?: T;
               caption?: T;
               poster?: T;
@@ -960,6 +1001,25 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  consent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

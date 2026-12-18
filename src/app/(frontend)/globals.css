@@ -153,6 +153,11 @@ h1, h2, h3 { font-family: var(--font-slab); margin: 0; line-height: 1.15; text-w
 .video__label small { font-family: var(--font-sans); font-size: 13px; opacity: 0.85; }
 .video--facade:hover .video__play, .video--facade:focus-visible .video__play { filter: brightness(1.1); transform: translate(-50%, -50%) scale(1.06); }
 .video--facade:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.video--post { aspect-ratio: 4 / 5; max-width: 500px; margin-inline: auto; background: #fff; }
+.video--post.video--facade { background: var(--green); }
+.video--native { aspect-ratio: auto; background: #000; }
+.video--native video { display: block; width: 100%; max-height: 80vh; }
+.prose-video { margin: 1.6em 0; }
 
 .figure figcaption { font-size: 14px; color: var(--soft); margin-top: 8px; }
 .gallery { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
