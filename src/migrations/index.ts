@@ -3,6 +3,7 @@ import * as migration_20261130_180823_consent_and_import from './20261130_180823
 import * as migration_20261130_182136_quote_video_stats_blocks from './20261130_182136_quote_video_stats_blocks';
 import * as migration_20261206_093128_donation_block from './20261206_093128_donation_block';
 import * as migration_20261206_094908_donation_banki_adatok from './20261206_094908_donation_banki_adatok';
+import * as migration_20261218_131628_video_facebook_feltoltes from './20261218_131628_video_facebook_feltoltes';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261206_094908_donation_banki_adatok.up,
     down: migration_20261206_094908_donation_banki_adatok.down,
-    name: '20261206_094908_donation_banki_adatok'
+    name: '20261206_094908_donation_banki_adatok',
+  },
+  {
+    up: migration_20261218_131628_video_facebook_feltoltes.up,
+    down: migration_20261218_131628_video_facebook_feltoltes.down,
+    name: '20261218_131628_video_facebook_feltoltes'
   },
 ];

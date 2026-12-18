@@ -2,23 +2,25 @@
 
 import { useState } from 'react'
 
-type Props = { src: string; title: string; poster?: string | null }
+import type { Embed } from '@/lib/video'
+
+type Props = { embed: Embed; title: string; poster?: string | null }
 
 /**
- * Kattintásra betöltődő videó: amíg a látogató nem kattint, a YouTube/Vimeo
- * felé semmilyen kérés nem megy.
+ * Kattintásra betöltődő videó: amíg a látogató nem kattint, a YouTube, a Vimeo
+ * vagy a Facebook felé semmilyen kérés nem megy.
  */
-export const VideoEmbed = ({ src, title, poster }: Props) => {
+export const VideoEmbed = ({ embed, title, poster }: Props) => {
   const [active, setActive] = useState(false)
-  const provider = src.includes('vimeo') ? 'Vimeo' : 'YouTube'
+  const shapeClass = embed.shape === 'post' ? ' video--post' : ''
 
   if (active) {
     return (
-      <div className="video">
+      <div className={`video${shapeClass}`}>
         <iframe
-          src={src}
+          src={embed.src}
           title={title}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
         />
@@ -27,14 +29,18 @@ export const VideoEmbed = ({ src, title, poster }: Props) => {
   }
 
   return (
-    <button type="button" className="video video--facade" onClick={() => setActive(true)}>
+    <button
+      type="button"
+      className={`video video--facade${shapeClass}`}
+      onClick={() => setActive(true)}
+    >
       {poster ? <img src={poster} alt="" /> : null}
       <span className="video__play" aria-hidden="true">
         ▶
       </span>
       <span className="video__label">
         {title}
-        <small>Lejátszás – a videó a {provider} oldaláról töltődik be</small>
+        <small>Lejátszás – a videó a {embed.provider} oldaláról töltődik be</small>
       </span>
     </button>
   )

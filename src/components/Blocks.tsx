@@ -7,9 +7,8 @@ import { NewsCard } from './NewsCard'
 import { RichText } from './RichText'
 import { SmartLink } from './SmartLink'
 import { TeachersList } from './Teachers'
-import { VideoEmbed } from './VideoEmbed'
+import { VideoView } from './VideoView'
 import { DonationBox } from './DonationBox'
-import { embedUrl } from '@/lib/video'
 import { formatAccount, formatIban, toIban } from '@/lib/hct'
 
 type Block = NonNullable<Page['layout']>[number]
@@ -123,18 +122,12 @@ const BlockView = async ({ block }: { block: Block }) => {
           </figure>
         </div>
       )
-    case 'video': {
-      const src = embedUrl(block.url)
-      if (!src) return null
+    case 'video':
       return (
         <div className="wrap block">
-          <figure className="figure">
-            <VideoEmbed src={src} title={block.title} poster={mediaUrl(block.poster, 'card')} />
-            {block.caption ? <figcaption>{block.caption}</figcaption> : null}
-          </figure>
+          <VideoView fields={block} />
         </div>
       )
-    }
     case 'stats':
       if (!block.items?.length) return null
       return (

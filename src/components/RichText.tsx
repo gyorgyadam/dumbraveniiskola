@@ -6,6 +6,8 @@ import {
 
 import { asMedia } from '@/lib/media'
 
+import { VideoView, type VideoFields } from './VideoView'
+
 type Props = { data: unknown; className?: string }
 
 /**
@@ -19,6 +21,13 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     if (node.relationTo === 'media' && !asMedia(node.value)) return null
     const fallback = defaultConverters.upload
     return typeof fallback === 'function' ? fallback(args) : null
+  },
+  blocks: {
+    video: ({ node }: { node: { fields: VideoFields } }) => (
+      <div className="prose-video">
+        <VideoView fields={node.fields} />
+      </div>
+    ),
   },
 })
 
