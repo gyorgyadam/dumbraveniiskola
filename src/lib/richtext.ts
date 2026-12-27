@@ -35,3 +35,18 @@ export const excerptRepeatsContent = (
   if (e.length < 20) return false
   return normalize(richTextToPlain(content)).startsWith(e)
 }
+
+/**
+ * A képhez írt rövid képaláírás (pl. „Fotó: …”). A Facebook-import a teljes bejegyzést is
+ * beírhatta ebbe a mezőbe: a hosszú vagy a cikk szövegét ismétlő aláírást nem jelenítjük meg.
+ */
+export const shortCaption = (
+  caption: string | null | undefined,
+  content: unknown,
+): string | null => {
+  const text = caption?.trim()
+  if (!text || text.length > 160) return null
+  const c = normalize(text)
+  if (c.length >= 20 && normalize(richTextToPlain(content)).includes(c)) return null
+  return text
+}
