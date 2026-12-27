@@ -5,10 +5,10 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@/components/RichText'
 import type { Tag } from '@/payload-types'
 import { formatDate } from '@/lib/format'
-import { focal, mediaUrl } from '@/lib/media'
+import { asMedia, focal, mediaUrl } from '@/lib/media'
 import { isPreview, payloadClient } from '@/lib/payload'
 import { getGlobals } from '@/lib/queries'
-import { excerptRepeatsContent } from '@/lib/richtext'
+import { excerptRepeatsContent, shortCaption } from '@/lib/richtext'
 import {
   absoluteUrl,
   DEFAULT_SITE_NAME,
@@ -58,6 +58,7 @@ export default async function NewsItem({ params }: Props) {
   const item = await getNews((await params).slug)
   if (!item) notFound()
   const cover = mediaUrl(item.coverImage, 'hero')
+  const coverCaption = shortCaption(asMedia(item.coverImage)?.caption, item.content)
   const tags = (item.tags || []).filter((t): t is Tag => typeof t === 'object')
   const { settings } = await getGlobals()
   const showExcerpt = Boolean(item.excerpt) && !excerptRepeatsContent(item.excerpt, item.content)
@@ -98,13 +99,14 @@ export default async function NewsItem({ params }: Props) {
         </div>
       </section>
       {cover ? (
-        <div className="narrow article-cover">
+        <figure className="narrow article-cover">
           <img
             src={cover}
             alt={typeof item.coverImage === 'object' ? item.coverImage?.alt || '' : ''}
             style={{ objectPosition: focal(item.coverImage) }}
           />
-        </div>
+          {coverCaption ? <figcaption>{coverCaption}</figcaption> : null}
+        </figure>
       ) : null}
       <div className="narrow band">
         <RichText data={item.content} />
